@@ -7,7 +7,7 @@ import { Activity, Team, User, Workout } from '../src/models/index.js';
 
 let mongo: MongoMemoryServer;
 const app = createApp(); 
-
+ 
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
