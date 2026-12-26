@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep route components in `octofit-tracker/frontend/src/components`, use the shared `getJson` client in `src/api/client.ts`, and render four explicit states: loading, empty, success, and API error. Continue using React Router routes, Bootstrap classes, and accessible `role="status"`/`role="alert"` messaging.
+- Logic tier decision: Keep Express route plumbing thin and implement validation, lookup, aggregation, and recommendation behavior in `octofitService.ts`. Return a deliberate `400` for malformed or missing activity/team input, `404` for unknown users or references, and only use the shared error middleware for unexpected failures.
+- Data tier decision: Add required, type-correct Mongoose fields to the User, Team, Activity, and Workout schemas. Preserve existing application data during seeding, use stable demo keys and upserts, and reconcile demo membership when a seeded user changes teams.
+- Activity tracking approach: Validate `userId` and `teamId` as Mongoose ObjectIds, confirm that both referenced documents exist, require a type and positive minutes, and reject malformed or missing input without attempting invalid casts. Create an activity with the submitted references and type, set `points` from tracked minutes using a one-to-one point policy, and set `occurredAt` to the creation time.
+- Team management approach: Require team `name` and `mascot`, default `members` to an empty array, accept existing User ObjectIds as members, and preserve linked team membership in API responses. POST should return `400` when `name` is missing.
+- Leaderboard approach: Aggregate `Activity.points` by team using Mongoose or a small in-memory collection pipeline, sum one row per team, sort descending by points, and assign a 1-based rank in the returned `{ teamName, totalPoints, rank }` entries.
+- Workout suggestions approach: Find the User by decoded email; return `404` when no match exists. Prefer a workout whose `focus` matches the user's `fitnessGoal`, otherwise derive the most recent activity type and match it to a suitable workout focus. Add a short reason that references the matched goal or activity and order the most relevant suggestion first.
 
 ## Test plan
 
